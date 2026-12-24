@@ -740,6 +740,7 @@ func (c *Context) NewIsolatedSubcontext() *Context {
 	subCtx.baseScopeDepth = c.baseScopeDepth + 1
 	subCtx.rethrowErrors = c.rethrowErrors
 	subCtx.filters = c.filters
+	subCtx.strictFilters = c.strictFilters // not in upstream: see docs/differences-from-upstream.md
 	subCtx.diagnostics = c.reporter()
 	subCtx.disabledTags = c.disabledTags
 	subCtx.cancel, subCtx.done = c.cancel, c.done

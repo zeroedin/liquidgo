@@ -1,7 +1,7 @@
 # Differences from upstream
 
 This fork follows [Notifuse/liquidgo](https://github.com/Notifuse/liquidgo) and is merged from its
-release tags. It differs from upstream in one place, listed here. Every other line of `liquid/` is
+release tags. It differs from upstream in two places, listed here. Every other line of `liquid/` is
 upstream's.
 
 This file is the fork's own, so a merge from upstream never conflicts with it.
@@ -51,3 +51,26 @@ has `{% assign posts = collections.blog %}`, re-rendering every page took:
     checks that a render reports both scores.
 
 When a merge from upstream changes one of these tests, keep the change above.
+
+## A rendered partial keeps the strict filter setting
+
+Issue [zeroedin/alloy#1607](https://github.com/zeroedin/alloy/issues/1607).
+
+### The rule
+
+With strict filters on (`liquid.WithStrictFilters`), a partial used with `{% render %}` is as strict
+as the template that renders it: an unknown filter, or one that fails, raises its error. That holds
+with `for` and `with` too, and in a partial that a rendered partial renders. Without strict filters,
+nothing changes.
+
+`Context.NewIsolatedSubcontext` passes the setting on to the context it makes for the partial.
+
+### Why
+
+Upstream makes that context without the setting. So a misspelled filter stopped the render in a
+template, and in a partial used with `{% include %}`, but in a rendered partial the value was
+written unfiltered, without an error.
+
+### Tests
+
+Alloy's `test/integration/render_partial_filters_test.go`.
